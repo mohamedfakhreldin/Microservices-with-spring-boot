@@ -19,6 +19,7 @@ import com.microservices.accounts.services.AccountService;
 
 
 import jakarta.validation.Valid;
+import com.microservices.accounts.validation.ValidMobile;
 import jakarta.validation.constraints.Pattern;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -39,7 +40,7 @@ public class AccountController {
     }
       @GetMapping("/fetch")
     public ResponseEntity<CustomerDto> fetchAccountDetails(@RequestParam
-                                                               @Pattern(regexp="(^$|[0-9]{12})",message = "Mobile number must be 10 digits")
+                                                               @ValidMobile
                                                                String mobileNumber) {
         CustomerDto customerDto = iAccountsService.fetchAccount(mobileNumber);
         return ResponseEntity.status(HttpStatus.OK).body(customerDto);
@@ -60,7 +61,7 @@ public class AccountController {
 
     @DeleteMapping
     public ResponseEntity<ResponseDto> deleteAccountDetails(@RequestParam
-                                                                @Pattern(regexp="(^$|[0-9]{12})",message = "Mobile number must be 10 digits")
+                                                                @ValidMobile
                                                                 String mobileNumber) {
         boolean isDeleted = iAccountsService.deleteAccount(mobileNumber);
         if(isDeleted) {

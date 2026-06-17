@@ -36,10 +36,7 @@ public class AccountServiceImpl implements AccountService {
             throw new CustomerAlreadyExistsException("Customer already registered with given mobileNumber "
                     +customerDto.getMobileNumber());
         }
-        customer.setCreatedAt(LocalDateTime.now());
-        customer.setCreatedBy("Admin");
-        customer.setUpdatedAt(LocalDateTime.now());
-        customer.setUpdatedBy("Admin");
+    
         Customer savedCustomer = customerRepository.save(customer);
         accountsRepository.save(createNewAccount(savedCustomer));
     }
