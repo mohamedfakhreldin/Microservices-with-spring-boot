@@ -20,6 +20,10 @@ import com.microservices.accounts.services.AccountService;
 
 import jakarta.validation.Valid;
 import com.microservices.accounts.validation.ValidMobile;
+
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.constraints.Pattern;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -29,9 +33,20 @@ import lombok.extern.slf4j.Slf4j;
 @Validated
 @RequiredArgsConstructor
 @Slf4j
+@Tag(
+    name = "Accounts CRUD API",
+    description = "Accounts microservice CRUD REST API"
+)
 public class AccountController {
     private final AccountService iAccountsService;
     @PostMapping
+    @Operation(
+        summary = "Create Account API",
+        description = "Create Account API"
+    )
+    @ApiResponse(responseCode = "201", description = "Account created successfully")
+    @ApiResponse(responseCode = "400", description = "Invalid request")
+
     public ResponseEntity<ResponseDto> createAccount(@Valid @RequestBody CustomerDto customerDto) {
         iAccountsService.createAccount(customerDto);
         return ResponseEntity
@@ -39,6 +54,12 @@ public class AccountController {
                 .body(new ResponseDto(AccountsConstants.STATUS_201, AccountsConstants.MESSAGE_201));
     }
       @GetMapping("/fetch")
+      @Operation(
+        summary = "Fetch Account API",
+        description = "Fetch Account API"
+    )
+    @ApiResponse(responseCode = "200", description = "Account fetched successfully")
+    @ApiResponse(responseCode = "400", description = "Invalid request")
     public ResponseEntity<CustomerDto> fetchAccountDetails(@RequestParam
                                                                @ValidMobile
                                                                String mobileNumber) {
@@ -47,6 +68,12 @@ public class AccountController {
     }
 
     @PutMapping
+    @Operation(
+        summary = "Update Account API",
+        description = "Update Account API"
+    )
+    @ApiResponse(responseCode = "200", description = "Account updated successfully")
+    @ApiResponse(responseCode = "400", description = "Invalid request")
     public ResponseEntity<ResponseDto> updateAccountDetails(@Valid @RequestBody CustomerDto customerDto) {
         boolean isUpdated = iAccountsService.updateAccount(customerDto);
         if(isUpdated) {
@@ -60,6 +87,12 @@ public class AccountController {
     }
 
     @DeleteMapping
+    @Operation(
+        summary = "Delete Account API",
+        description = "Delete Account API"
+    )
+    @ApiResponse(responseCode = "200", description = "Account deleted successfully")
+    @ApiResponse(responseCode = "400", description = "Invalid request")
     public ResponseEntity<ResponseDto> deleteAccountDetails(@RequestParam
                                                                 @ValidMobile
                                                                 String mobileNumber) {
