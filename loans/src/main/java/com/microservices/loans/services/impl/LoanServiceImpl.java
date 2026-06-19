@@ -7,7 +7,7 @@ import org.springframework.stereotype.Service;
 
 import com.microservices.loans.dto.LoansDto;
 import com.microservices.loans.entity.loan.Loan;
-import com.microservices.loans.exception.CustomerAlreadyExistsException;
+import com.microservices.loans.exception.LoanAlreadyExistsException;
 import com.microservices.loans.exception.ResourceNotFoundException;
 import com.microservices.loans.mapper.LoanMapper;
 import com.microservices.loans.repository.LoanRepository;
@@ -25,23 +25,23 @@ public class LoanServiceImpl implements LoanService {
     public void createLoan(LoansDto loansDto) {
         Optional<Loan> optionalLoan = loanRepository.findByMobileNumber(loansDto.getMobileNumber());
         if (optionalLoan.isPresent()) {
-            throw new CustomerAlreadyExistsException(
-                "Customer already registered with given mobileNumber " + loansDto.getMobileNumber());
+            throw new LoanAlreadyExistsException(
+                "Loan already registered with given mobileNumber " + loansDto.getMobileNumber());
         }
         loanRepository.save(LoanMapper.mapToLoan(loansDto, new Loan()));
     }
 
-    private Loan createNewLoan(LoansDto loansDto) {
-        Loan newLoan = new Loan();
-        long randomLoanNumber = 1000000000L + new Random().nextInt(900000000);
-        newLoan.setLoanNumber(String.valueOf(randomLoanNumber));
-        newLoan.setLoanType(loansDto.getLoanType());
-        newLoan.setMobileNumber(loansDto.getMobileNumber());
-        newLoan.setTotalLoan(loansDto.getTotalLoan());
-        newLoan.setAmountPaid(loansDto.getAmountPaid());
-        newLoan.setOutstandingAmount(loansDto.getOutstandingAmount());
-        return newLoan;
-    }
+    // private Loan createNewLoan(LoansDto loansDto) {
+    //     Loan newLoan = new Loan();
+    //     long randomLoanNumber = 1000000000L + new Random().nextInt(900000000);
+    //     newLoan.setLoanNumber(String.valueOf(randomLoanNumber));
+    //     newLoan.setLoanType(loansDto.getLoanType());
+    //     newLoan.setMobileNumber(loansDto.getMobileNumber());
+    //     newLoan.setTotalLoan(loansDto.getTotalLoan());
+    //     newLoan.setAmountPaid(loansDto.getAmountPaid());
+    //     newLoan.setOutstandingAmount(loansDto.getOutstandingAmount());
+    //     return newLoan;
+    // }
 
     @Override
     public LoansDto fetchLoan(String mobileNumber) {

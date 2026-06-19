@@ -48,8 +48,8 @@ public class GlobalExceptionHandler {
         return new ResponseEntity<>(errorResponse, HttpStatus.NOT_FOUND);
     }
 
-    @ExceptionHandler(CustomerAlreadyExistsException.class)
-    public ResponseEntity<ErrorResponse> handleCustomerAlreadyExistsException(CustomerAlreadyExistsException exception,
+    @ExceptionHandler(LoanAlreadyExistsException.class)
+    public ResponseEntity<ErrorResponse> handleLoanAlreadyExistsException(LoanAlreadyExistsException exception,
                                                                                  WebRequest webRequest){
         ErrorResponse errorResponse = new ErrorResponse(
                 webRequest.getDescription(false),
