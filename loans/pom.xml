@@ -9,10 +9,11 @@
 		<relativePath/> <!-- lookup parent from repository -->
 	</parent>
 	<groupId>com.microservices</groupId>
-	<artifactId>accounts</artifactId>
+	<artifactId>loans</artifactId>
+
 	<version>0.0.1-SNAPSHOT</version>
-	<name/>
-	<description/>
+	<name>loans</name>
+	<description>loans</description>
 	<url/>
 	<licenses>
 		<license/>
@@ -93,6 +94,10 @@
 							<artifactId>lombok</artifactId>
 						</exclude>
 					</excludes>
+					<image>
+						<name>microservices/loans:${project.version}</name>
+					</image>
+					<publish>false</publish>
 				</configuration>
 			</plugin>
 			<plugin>
