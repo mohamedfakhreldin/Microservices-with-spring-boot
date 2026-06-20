@@ -95,6 +95,24 @@
 					</excludes>
 				</configuration>
 			</plugin>
+
+			
+			<plugin>
+				<groupId>com.google.cloud.tools</groupId>
+				<artifactId>jib-maven-plugin</artifactId>
+        	<version>3.5.1</version>	
+				<configuration>
+					
+					<to>
+						<image>
+					cards:${project.version}
+						</image>
+					</to>
+					<publish>false</publish>
+				</configuration>
+				</plugin>
+
+
 			<plugin>
 				<groupId>org.apache.maven.plugins</groupId>
 				<artifactId>maven-compiler-plugin</artifactId>
