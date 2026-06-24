@@ -13,10 +13,11 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.microservices.loans.constants.LoansConstants;
+import com.microservices.loans.dto.LoansContactInfoDto;
 import com.microservices.loans.dto.LoansDto;
 import com.microservices.loans.dto.ResponseDto;
 import com.microservices.loans.services.LoanService;
-
+import org.springframework.beans.factory.annotation.Autowired;
 
 import jakarta.validation.Valid;
 import com.microservices.loans.validation.ValidMobile;
@@ -24,7 +25,6 @@ import com.microservices.loans.validation.ValidMobile;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import jakarta.validation.constraints.Pattern;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
@@ -39,6 +39,8 @@ import lombok.extern.slf4j.Slf4j;
 )
 public class LoanController {
     private final LoanService loanService;
+    @Autowired
+    private final LoansContactInfoDto loansContactInfoDto;
     @PostMapping
     @Operation(
         summary = "Create Loan API",
@@ -106,4 +108,10 @@ public class LoanController {
                 .status(HttpStatus.INTERNAL_SERVER_ERROR)
                 .body(new ResponseDto(LoansConstants.STATUS_500, LoansConstants.MESSAGE_500));
     }
+        @GetMapping("/info")
+    public ResponseEntity<LoansContactInfoDto> getContactInfo() {
+        return ResponseEntity
+                .status(HttpStatus.OK)
+                .body(loansContactInfoDto);
+    }   
 }

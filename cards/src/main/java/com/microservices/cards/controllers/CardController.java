@@ -11,8 +11,10 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.beans.factory.annotation.Autowired;
 
 import com.microservices.cards.constants.CardsConstants;
+import com.microservices.cards.dto.CardsContactInfoDto;
 import com.microservices.cards.dto.CardsDto;
 import com.microservices.cards.dto.ResponseDto;
 import com.microservices.cards.services.CardService;
@@ -24,7 +26,6 @@ import com.microservices.cards.validation.ValidMobile;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import jakarta.validation.constraints.Pattern;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
@@ -39,6 +40,8 @@ import lombok.extern.slf4j.Slf4j;
 )
 public class CardController {
     private final CardService cardService;
+    @Autowired
+    private final CardsContactInfoDto cardsContactInfoDto;
     @PostMapping
     @Operation(
         summary = "Create Card API",
@@ -108,4 +111,10 @@ public class CardController {
                 .status(HttpStatus.INTERNAL_SERVER_ERROR)
                 .body(new ResponseDto(CardsConstants.STATUS_500, CardsConstants.MESSAGE_500));
     }
+        @GetMapping("/info")
+    public ResponseEntity<CardsContactInfoDto> getContactInfo() {
+        return ResponseEntity
+                .status(HttpStatus.OK)
+                .body(cardsContactInfoDto);
+    }       
 }

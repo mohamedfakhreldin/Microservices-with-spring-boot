@@ -1,5 +1,6 @@
 package com.microservices.accounts.controllers;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
@@ -13,6 +14,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.microservices.accounts.constants.AccountsConstants;
+import com.microservices.accounts.dto.AccountsContactInfoDto;
 import com.microservices.accounts.dto.CustomerDto;
 import com.microservices.accounts.dto.ResponseDto;
 import com.microservices.accounts.services.AccountService;
@@ -27,6 +29,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.constraints.Pattern;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
 
 @RestController
 @RequestMapping(path = "/api/accounts", produces = "application/json")
@@ -38,7 +41,11 @@ import lombok.extern.slf4j.Slf4j;
     description = "Accounts microservice CRUD REST API"
 )
 public class AccountController {
+    @Value("${application.details.name:default}")
+	private String appName;
     private final AccountService iAccountsService;
+    @Autowired
+    private final AccountsContactInfoDto accountsContactInfoDto;
     @PostMapping
     @Operation(
         summary = "Create Account API",
@@ -105,5 +112,12 @@ public class AccountController {
         return ResponseEntity
                 .status(HttpStatus.INTERNAL_SERVER_ERROR)
                 .body(new ResponseDto(AccountsConstants.STATUS_500, AccountsConstants.MESSAGE_500));
+    }
+
+    @GetMapping("/info")
+    public ResponseEntity<AccountsContactInfoDto> getContactInfo() {
+        return ResponseEntity
+                .status(HttpStatus.OK)
+                .body(accountsContactInfoDto);
     }
 }

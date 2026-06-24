@@ -1,0 +1,11 @@
+build:
+  version: "1.0"
+
+loans:
+  message: " loans microservices APIs "
+  contactDetails:
+    name: "Loan Department - Developer"
+    email: "[EMAIL_ADDRESS]"
+  onCallSupport:
+    - (098) 987-8999
+    - (087) 656-3435

@@ -1,0 +1,11 @@
+build:
+  version: "3.0"
+
+accounts:
+  message: " accounts microservices APIs "
+  contactDetails:
+    name: "John Doe - Developer"
+    email: "[EMAIL_ADDRESS]"
+  onCallSupport:
+    - (098) 987-8999
+    - (087) 656-3435

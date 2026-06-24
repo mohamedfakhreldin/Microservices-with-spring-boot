@@ -1,0 +1,11 @@
+build:
+  version: "1.0"
+
+cards:
+  message: " card microservices APIs "
+  contactDetails:
+    name: "Card Department - Developer"
+    email: "[EMAIL_ADDRESS]"
+  onCallSupport:
+    - (098) 987-8999
+    - (087) 656-3435
