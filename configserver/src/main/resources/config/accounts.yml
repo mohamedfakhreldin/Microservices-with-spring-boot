@@ -2,7 +2,8 @@ build:
   version: "3.0"
 
 accounts:
-  message: " accounts microservices APIs "
+
+  message: "{cipher}191eb2575c1f7dfaeb013fb7e1281a5eb00f4c17351c03fe222f509d4bbf6c88f0efa6e1b806e9c63aa3f94f19af1177cff06272fdd7f080c9a4305c041351fd"
   contactDetails:
     name: "John Doe - Developer"
     email: "[EMAIL_ADDRESS]"

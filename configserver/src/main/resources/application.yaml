@@ -10,3 +10,5 @@ spring:
           search-locations: classpath:config
 server:
   port: 8071
+encrypt:
+  key: 56564we4feascdffw35354wefe
