@@ -4,7 +4,7 @@ build:
 cards:
   message: " card microservices APIs update Secondly after config server "
   contactDetails:
-    name: "Card Second update - Developer"
+    name: "Card Third update - Developer"
     email: "[EMAIL_ADDRESS]"
   onCallSupport:
     - (098) 987-8999
