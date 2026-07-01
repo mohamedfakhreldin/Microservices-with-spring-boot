@@ -1,0 +1,15 @@
+services:
+  network-service:
+    networks:
+      - microservices
+
+  microservice-base-config:
+    extends:
+      service: network-service
+    deploy:
+      resources:
+        limits:
+          memory: 700m
+    environment:
+      SPRING_RABBITMQ_HOST: "rabbitmQ"
+      CONFIGSERVER_HOST: configserver

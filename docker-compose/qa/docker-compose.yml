@@ -1,0 +1,90 @@
+services:
+  rabbitmQ:
+    image: rabbitmq:4-management
+    container_name: rabbitmq
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    environment:
+      RABBITMQ_DEFAULT_USER: guest
+      RABBITMQ_DEFAULT_PASS: guest
+    volumes:
+      - ./20-deprecated.conf:/etc/rabbitmq/conf.d/20-deprecated.conf
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "check_port_connectivity"]  
+      interval: 10s
+      timeout: 10s
+      retries: 10
+    extends: 
+      file: common-config.yml
+      service: network-service
+  configserver: 
+    build: 
+      context: ../configserver
+      dockerfile: Dockerfile
+    image: microservices/configserver:v1
+    pull_policy: never 
+    container_name: configserver-service
+    ports:
+      - "8071:8071"
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8071/actuator/health"]  
+      interval: 10s
+      timeout: 10s
+      retries: 10
+
+    extends: 
+      file: common-config.yml
+      service: microservice-base-config
+    depends_on:
+      rabbitmQ:
+        condition: service_healthy      
+      
+  account: 
+    build: 
+      context: ../accounts
+      dockerfile: Dockerfile
+    image: microservices/account:v1
+    pull_policy: never 
+    container_name: account-service
+    ports:
+      - "8080:8080"
+    depends_on:
+      configserver:
+        condition: service_healthy
+    extends: 
+      file: common-config.yml
+      service: microservice-base-config
+      
+  loans: 
+    image: microservices/loans:0.0.1-SNAPSHOT
+    pull_policy: never 
+    container_name: loans-service
+    ports:
+      - "8081:8080"
+    depends_on:
+      configserver:
+        condition: service_healthy
+    extends: 
+      file: common-config.yml
+      service: microservice-base-config
+
+  cards: 
+    build: 
+      context: ../cards
+      dockerfile: Dockerfile
+    image: microservices/card:v1
+    pull_policy: never 
+    container_name: cards-service
+    ports:
+      - "8082:8081"
+    depends_on:
+      configserver:
+        condition: service_healthy
+    extends: 
+      file: common-config.yml
+      service: microservice-base-config
+      
+networks: 
+  microservices:
+    driver: bridge
