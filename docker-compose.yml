@@ -1,4 +1,22 @@
 services:
+  rabbitmQ:
+    image: rabbitmq:4-management
+    container_name: rabbitmq
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    environment:
+      RABBITMQ_DEFAULT_USER: guest
+      RABBITMQ_DEFAULT_PASS: guest
+    volumes:
+      - ./20-deprecated.conf:/etc/rabbitmq/conf.d/20-deprecated.conf
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "check_port_connectivity"]  
+      interval: 10s
+      timeout: 10s
+      retries: 10
+    networks: 
+      - microservices
   configserver: 
     build: 
       context: ./configserver
@@ -17,7 +35,14 @@ services:
       interval: 10s
       timeout: 10s
       retries: 10
-
+    depends_on:
+      rabbitmQ:
+        condition: service_healthy
+    environment:
+      SPRING_RABBITMQ_HOST: rabbitmQ
+    networks: 
+      - microservices
+      
   account: 
     build: 
       context: ./accounts
@@ -36,7 +61,10 @@ services:
         condition: service_healthy
     environment:
       CONFIGSERVER_HOST: configserver
-
+      SPRING_RABBITMQ_HOST: rabbitmQ
+    networks: 
+      - microservices
+      
   loans: 
     image: microservices/loans:0.0.1-SNAPSHOT
     pull_policy: never 
@@ -52,6 +80,9 @@ services:
         condition: service_healthy
     environment:
       CONFIGSERVER_HOST: configserver
+      SPRING_RABBITMQ_HOST: rabbitmQ
+    networks: 
+      - microservices
 
   cards: 
     build: 
@@ -71,3 +102,10 @@ services:
         condition: service_healthy
     environment:
       CONFIGSERVER_HOST: configserver
+      SPRING_RABBITMQ_HOST: rabbitmQ
+    networks: 
+      - microservices
+      
+networks: 
+  microservices:
+    driver: bridge
