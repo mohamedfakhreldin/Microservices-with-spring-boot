@@ -1,0 +1,54 @@
+x-mysql-healthcheck: &mysql-healthcheck
+    test: ["CMD", "mysqladmin", "ping", "-u", "root", "-proot", "--socket=/var/run/mysqld/mysqld.sock"]
+    interval: 10s       
+    timeout: 5s       
+    retries: 10      
+    start_period: 150s # Gives your G: drive a 2.5-minute window
+
+services:
+  accountsdb:
+    image: mysql
+    container_name: accountsdb
+    ports:
+      - "3309:3306"
+    environment:
+      MYSQL_DATABASE: accountsdb
+      MYSQL_ROOT_PASSWORD: root
+    volumes:
+      - accounts-db:/var/lib/mysql
+    healthcheck:
+      <<: *mysql-healthcheck
+    networks:
+      - microservices
+  cardsdb:
+    image: mysql
+    container_name: cardsdb
+    ports:
+      - "3308:3306"
+    environment:
+      MYSQL_DATABASE: cardsdb
+      MYSQL_ROOT_PASSWORD: root
+    volumes:
+      - cards-db:/var/lib/mysql
+    healthcheck:
+      <<: *mysql-healthcheck
+    networks:
+      - microservices  
+  loansdb:
+    image: mysql
+    container_name: loansdb
+    ports:
+      - "3307:3306"
+    environment:
+      MYSQL_DATABASE: loansdb
+      MYSQL_ROOT_PASSWORD: root
+    volumes:
+      - loans-db:/var/lib/mysql
+    healthcheck:
+      <<: *mysql-healthcheck
+    networks:
+      - microservices  
+volumes:
+  accounts-db:
+  cards-db:
+  loans-db:    

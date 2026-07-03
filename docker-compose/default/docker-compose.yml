@@ -1,4 +1,8 @@
+include:
+  - microservices-db.yml
+
 services:
+    
   rabbitmQ:
     image: rabbitmq:4-management
     container_name: rabbitmq
@@ -20,7 +24,7 @@ services:
       service: network-service
   configserver: 
     build: 
-      context: ../configserver
+      context: ../../configserver
       dockerfile: Dockerfile
     image: microservices/configserver:v1
     pull_policy: never 
@@ -42,14 +46,21 @@ services:
       
   account: 
     build: 
-      context: ../accounts
+      context: ../../accounts
       dockerfile: Dockerfile
     image: microservices/account:v1
     pull_policy: never 
     container_name: account-service
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://accountsdb:3306/accountsdb
+      SPRING_DATASOURCE_DRIVER_CLASS_NAME: com.mysql.cj.jdbc.Driver
+      SPRING_DATASOURCE_HIKARI_INITIALIZATION_FAIL_TIMEOUT: "60000" 
+      SPRING_SQL_INIT_CONTINUE_ON_ERROR: "true"
     ports:
       - "8080:8080"
     depends_on:
+      accountsdb:
+        condition: service_healthy
       configserver:
         condition: service_healthy
     extends: 
@@ -60,9 +71,16 @@ services:
     image: microservices/loans:0.0.1-SNAPSHOT
     pull_policy: never 
     container_name: loans-service
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://loansdb:3306/loansdb
+      SPRING_DATASOURCE_DRIVER_CLASS_NAME: com.mysql.cj.jdbc.Driver
+      SPRING_DATASOURCE_HIKARI_INITIALIZATION_FAIL_TIMEOUT: "60000" 
+      SPRING_SQL_INIT_CONTINUE_ON_ERROR: "true"
     ports:
       - "8081:8080"
     depends_on:
+      loansdb:
+        condition: service_healthy
       configserver:
         condition: service_healthy
     extends: 
@@ -71,14 +89,20 @@ services:
 
   cards: 
     build: 
-      context: ../cards
+      context: ../../cards
       dockerfile: Dockerfile
     image: microservices/card:v1
     pull_policy: never 
     container_name: cards-service
+    environment:
+      SPRING_APPLICATION_JSON: '{"spring":{"datasource":{"url":"jdbc:mysql://cardsdb:3306/cardsdb","driver-class-name":"com.mysql.cj.jdbc.Driver"}}}'
+      SPRING_DATASOURCE_HIKARI_INITIALIZATION_FAIL_TIMEOUT: "60000" 
+      SPRING_SQL_INIT_CONTINUE_ON_ERROR: "true"
     ports:
       - "8082:8081"
     depends_on:
+      cardsdb:
+        condition: service_healthy      
       configserver:
         condition: service_healthy
     extends: 
