@@ -10,6 +10,8 @@ import io.swagger.v3.oas.annotations.info.Info;
 import io.swagger.v3.oas.annotations.info.License;
 import jakarta.validation.Valid;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
+import org.springframework.cloud.openfeign.EnableFeignClients;
+
 import com.microservices.accounts.dto.AccountsContactInfoDto;
 
 @SpringBootApplication
@@ -28,7 +30,7 @@ import com.microservices.accounts.dto.AccountsContactInfoDto;
                 url = "https://www.apache.org/licenses/LICENSE-2.0.html"
         )
 ))
-
+@EnableFeignClients
 public class AccountsApplication {
 
 	public static void main(String[] args) {
