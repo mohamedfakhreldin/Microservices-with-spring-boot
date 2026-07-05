@@ -2,7 +2,23 @@ include:
   - microservices-db.yml
 
 services:
-    
+  eureka-server:
+      build:
+        context: ../../eurekaserver
+        dockerfile: Dockerfile
+      image: microservices/eureka-server:v1
+      pull_policy: never
+      container_name: eureka-server
+      ports:
+        - "8070:8070"
+      healthcheck:
+        test: ["CMD", "curl", "-f", "http://localhost:8070/actuator/health"]
+        interval: 10s
+        timeout: 10s
+        retries: 10
+      extends:
+        file: common-config.yml
+        service: microservice-base-config
   rabbitmQ:
     image: rabbitmq:4-management
     container_name: rabbitmq
@@ -59,14 +75,41 @@ services:
     ports:
       - "8080:8080"
     depends_on:
+      eureka-server:
+        condition: service_healthy
       accountsdb:
         condition: service_healthy
       configserver:
         condition: service_healthy
     extends: 
       file: common-config.yml
-      service: microservice-base-config
-      
+      service: microservice-eureka-config
+    
+  account2: 
+    build: 
+      context: ../../accounts
+      dockerfile: Dockerfile
+    image: microservices/account:v1
+    pull_policy: never 
+    container_name: account-service-ms-n2
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://accountsdb:3306/accountsdb
+      SPRING_DATASOURCE_DRIVER_CLASS_NAME: com.mysql.cj.jdbc.Driver
+      SPRING_DATASOURCE_HIKARI_INITIALIZATION_FAIL_TIMEOUT: "60000" 
+      SPRING_SQL_INIT_CONTINUE_ON_ERROR: "true"
+    ports:
+      - "8083:8080"
+    depends_on:
+      eureka-server:
+        condition: service_healthy
+      accountsdb:
+        condition: service_healthy
+      configserver:
+        condition: service_healthy
+    extends: 
+      file: common-config.yml
+      service: microservice-eureka-config
+          
   loans: 
     image: microservices/loans:0.0.1-SNAPSHOT
     pull_policy: never 
@@ -79,13 +122,15 @@ services:
     ports:
       - "8081:8080"
     depends_on:
+      eureka-server:
+        condition: service_healthy
       loansdb:
         condition: service_healthy
       configserver:
         condition: service_healthy
     extends: 
       file: common-config.yml
-      service: microservice-base-config
+      service: microservice-eureka-config
 
   cards: 
     build: 
@@ -101,13 +146,15 @@ services:
     ports:
       - "8082:8081"
     depends_on:
+      eureka-server:
+        condition: service_healthy
       cardsdb:
         condition: service_healthy      
       configserver:
         condition: service_healthy
     extends: 
       file: common-config.yml
-      service: microservice-base-config
+      service: microservice-eureka-config
       
 networks: 
   microservices:
