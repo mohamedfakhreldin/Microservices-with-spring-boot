@@ -58,13 +58,13 @@ public class CardController {
                 .status(HttpStatus.CREATED)
                 .body(new ResponseDto(CardsConstants.STATUS_201, CardsConstants.MESSAGE_201));
     }
-      @GetMapping("/fetch")
-      @Operation(
+    @Operation(
         summary = "Fetch Card API",
         description = "Fetch Card API"
     )
     @ApiResponse(responseCode = "200", description = "Card fetched successfully")
     @ApiResponse(responseCode = "400", description = "Invalid request")
+    @GetMapping("/fetch")
     public ResponseEntity<CardsDto> fetchCard(@RequestParam
                                                                @ValidMobile
                                                                String mobileNumber) {

@@ -1,8 +1,7 @@
 package com.microservices.accounts.mapper;
 
-import com.microservices.accounts.dto.AccountsDto;
+import com.microservices.accounts.dto.CustomerDetailsDto;
 import com.microservices.accounts.dto.CustomerDto;
-import com.microservices.accounts.entity.account.Account;
 import com.microservices.accounts.entity.customer.Customer;
 
 public class CustomerMapper {
@@ -20,6 +19,13 @@ public class CustomerMapper {
         customerDto.setMobileNumber(customer.getMobileNumber());
         customerDto.setEmail(customer.getEmail());
         return customerDto;
+    }
+
+    public static CustomerDetailsDto mapToCustomerDetailsDto(Customer customer, CustomerDetailsDto customerDetailsDto) {
+        customerDetailsDto.setName(customer.getName());
+        customerDetailsDto.setMobileNumber(customer.getMobileNumber());
+        customerDetailsDto.setEmail(customer.getEmail());
+        return customerDetailsDto;
     }
 
 }

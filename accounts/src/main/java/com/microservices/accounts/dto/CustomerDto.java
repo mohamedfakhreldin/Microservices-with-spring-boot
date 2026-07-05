@@ -28,5 +28,10 @@ public class CustomerDto {
     @NotEmpty(message = "Email address can not be empty")
     @Email(message = "Email address should be valid")
     private String email;
+    @Schema(description = "Accounts details of the customer")
     private AccountsDto accountsDto;
+    @Schema(description = "Cards details of the customer")
+    private CardsDto cardsDto;
+    @Schema(description = "Loans details of the customer")
+    private LoansDto loansDto;
 }
