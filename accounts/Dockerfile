@@ -1,5 +1,8 @@
 FROM eclipse-temurin:25-jdk
+
 LABEL  maintainer="Mohamed - [EMAIL_ADDRESS]"
+
+RUN apt-get update && apt-get install -y curl
 
 COPY target/*.jar app.jar
 

@@ -123,7 +123,18 @@
 						<name>microservices/loans:${project.version}</name>
 					</image>
 					<publish>false</publish>
+		   <buildpacks>
+        <!-- Fixed: Changed 'health-check' to 'health-checker' -->
+        <buildpack>gcr.io/paketo-buildpacks/health-checker</buildpack>
+        <!-- Optional: Keeps the standard Paketo Java builders active alongside the health checker -->
+        <buildpack>urn:cnb:builder:paketo-buildpacks/java</buildpack>
+    </buildpacks>
+    <env>
+        <!-- Mandatory: Tells the buildpack to actually compile the binary -->
+        <BP_HEALTH_CHECKER_ENABLED>true</BP_HEALTH_CHECKER_ENABLED>
+    </env>
 				</configuration>
+		
 			</plugin>
 			<plugin>
 				<groupId>org.apache.maven.plugins</groupId>

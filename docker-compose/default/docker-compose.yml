@@ -59,7 +59,25 @@ services:
     depends_on:
       rabbitmQ:
         condition: service_healthy      
-      
+  gatewayserver: 
+    build: 
+      context: ../../gatewayserver
+      dockerfile: Dockerfile
+    image: microservices/gateway:v1
+    pull_policy: never 
+    container_name: gateway-service
+    ports:
+      - "8072:8072"
+    depends_on:
+      account:
+        condition: service_healthy
+      loans:
+        condition: service_healthy
+      cards:
+        condition: service_healthy
+    extends: 
+      file: common-config.yml
+      service: microservice-eureka-config
   account: 
     build: 
       context: ../../accounts
@@ -81,6 +99,12 @@ services:
         condition: service_healthy
       configserver:
         condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/actuator/health"]  
+      interval: 10s
+      timeout: 10s
+      retries: 10
+      start_period: 10s
     extends: 
       file: common-config.yml
       service: microservice-eureka-config
@@ -98,7 +122,7 @@ services:
       SPRING_DATASOURCE_HIKARI_INITIALIZATION_FAIL_TIMEOUT: "60000" 
       SPRING_SQL_INIT_CONTINUE_ON_ERROR: "true"
     ports:
-      - "8083:8080"
+      - "8083:8083"
     depends_on:
       eureka-server:
         condition: service_healthy
@@ -106,19 +130,30 @@ services:
         condition: service_healthy
       configserver:
         condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8083/actuator/health"]  
+      interval: 10s
+      timeout: 10s
+      retries: 10
+      start_period: 10s
     extends: 
       file: common-config.yml
       service: microservice-eureka-config
           
   loans: 
-    image: microservices/loans:0.0.1-SNAPSHOT
-    pull_policy: never 
+    build: 
+      context: ../../loans
+      dockerfile: Dockerfile
+    image: microservices/loans:v1
+  
     container_name: loans-service
     environment:
       SPRING_DATASOURCE_URL: jdbc:mysql://loansdb:3306/loansdb
       SPRING_DATASOURCE_DRIVER_CLASS_NAME: com.mysql.cj.jdbc.Driver
       SPRING_DATASOURCE_HIKARI_INITIALIZATION_FAIL_TIMEOUT: "60000" 
       SPRING_SQL_INIT_CONTINUE_ON_ERROR: "true"
+      TH_PATH: /actuator/health
+      TH_PORT: 8080
     ports:
       - "8081:8080"
     depends_on:
@@ -128,6 +163,13 @@ services:
         condition: service_healthy
       configserver:
         condition: service_healthy
+    
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/actuator/health"]  
+      interval: 10s
+      timeout: 10s
+      retries: 10
+      start_period: 10s
     extends: 
       file: common-config.yml
       service: microservice-eureka-config
@@ -152,6 +194,12 @@ services:
         condition: service_healthy      
       configserver:
         condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8081/actuator/health"]  
+      interval: 10s
+      timeout: 10s
+      retries: 10
+      start_period: 10s
     extends: 
       file: common-config.yml
       service: microservice-eureka-config

@@ -11,6 +11,8 @@ services:
         limits:
           memory: 800m
     environment:
+      EUREKA_INSTANCE_PREFERIPADDRESS: "true"
+     # EUREKA_INSTANCE_HOSTNAME: "localhost"
       SPRING_RABBITMQ_HOST: "rabbitmQ"
       CONFIGSERVER_HOST: configserver
       
