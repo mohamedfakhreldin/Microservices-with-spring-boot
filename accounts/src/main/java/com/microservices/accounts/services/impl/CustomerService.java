@@ -1,9 +1,12 @@
 package com.microservices.accounts.services.impl;
 
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 
 import com.microservices.accounts.dto.AccountsDto;
+import com.microservices.accounts.dto.CardsDto;
 import com.microservices.accounts.dto.CustomerDetailsDto;
+import com.microservices.accounts.dto.LoansDto;
 import com.microservices.accounts.entity.account.Account;
 import com.microservices.accounts.entity.customer.Customer;
 import com.microservices.accounts.exception.ResourceNotFoundException;
@@ -30,11 +33,17 @@ public class CustomerService implements ICustomerService {
         );
         Account account = accountsRepository.findByCustomerId(customer.getCustomerId()).orElseThrow(
             () -> new ResourceNotFoundException("Account", "customerId", customer.getCustomerId().toString())
-        );
+        );   
         CustomerDetailsDto customerDetailsDto  = CustomerMapper.mapToCustomerDetailsDto(customer, new CustomerDetailsDto());
         customerDetailsDto.setAccountsDto(AccountMapper.mapToAccountsDto(account, new AccountsDto()));
-        customerDetailsDto.setCardsDto(cardsFeignClient.fetchCard(mobileNumber).getBody());
-        customerDetailsDto.setLoansDto(loansFeignClient.fetchLoansDetails(mobileNumber).getBody());
+        ResponseEntity<CardsDto> cardsDto = cardsFeignClient.fetchCard(mobileNumber);
+        ResponseEntity<LoansDto> loansDto = loansFeignClient.fetchLoansDetails(mobileNumber);
+        if(null != cardsDto) {
+            customerDetailsDto.setCardsDto(cardsDto.getBody());
+        }
+        if(null != loansDto) {
+            customerDetailsDto.setLoansDto(loansDto.getBody());
+        }
         return customerDetailsDto;
     }
 

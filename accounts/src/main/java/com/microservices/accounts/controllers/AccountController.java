@@ -23,12 +23,17 @@ import com.microservices.accounts.services.AccountService;
 import jakarta.validation.Valid;
 import com.microservices.accounts.validation.ValidMobile;
 
+import io.github.resilience4j.ratelimiter.annotation.RateLimiter;
+import io.github.resilience4j.retry.annotation.Retry;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.constraints.Pattern;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 
 @RestController
@@ -46,6 +51,7 @@ public class AccountController {
     private final AccountService iAccountsService;
     @Autowired
     private final AccountsContactInfoDto accountsContactInfoDto;
+    private static final Logger logger = LoggerFactory.getLogger(AccountController.class);
     @PostMapping
     @Operation(
         summary = "Create Account API",
@@ -113,11 +119,27 @@ public class AccountController {
                 .status(HttpStatus.INTERNAL_SERVER_ERROR)
                 .body(new ResponseDto(AccountsConstants.STATUS_500, AccountsConstants.MESSAGE_500));
     }
-
+    @Retry(name="getContactInfo",fallbackMethod="getContactInfoFallback")
     @GetMapping("/info")
     public ResponseEntity<AccountsContactInfoDto> getContactInfo() {
         return ResponseEntity
                 .status(HttpStatus.OK)
                 .body(accountsContactInfoDto);
+    }
+    public ResponseEntity<String> getContactInfoFallback(Throwable throwable) {
+        return ResponseEntity
+                .status(HttpStatus.INTERNAL_SERVER_ERROR)
+                .body("error in fetching contact info");
+    }
+    @RateLimiter(name="sayHello",fallbackMethod="sayHelloFallback")
+    @GetMapping("/sayHello")
+	public ResponseEntity<String> sayHello() {
+		return ResponseEntity.ok("hi");
+	}
+    public ResponseEntity<String> sayHelloFallback(Throwable throwable) {
+                logger.debug("getBuildInfoFallback() method Invoked");
+        return ResponseEntity
+                .status(HttpStatus.OK)
+                .body("error in fetching say hello");
     }
 }

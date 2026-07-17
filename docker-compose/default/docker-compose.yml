@@ -2,6 +2,22 @@ include:
   - microservices-db.yml
 
 services:
+  redis:
+    image: redis:alpine
+    container_name: redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - ./redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    extends: 
+      file: common-config.yml
+      service: network-service
+      
   eureka-server:
       build:
         context: ../../eurekaserver
@@ -66,6 +82,13 @@ services:
     image: microservices/gateway:v1
     pull_policy: never 
     container_name: gateway-service
+    environment:
+      SPRING_CLOUD_GATEWAY_DISCOVERY_CLIENT_ENABLED: "true"
+      SPRING_REDIS_HOST: "redis"
+      SPRING_REDIS_PORT: 6379
+      SPRING_REDIS_CONNECTION_TIMEOUT: "1s"
+      SPRING_REDIS_TIMEOUT: "1s"
+      
     ports:
       - "8072:8072"
     depends_on:
@@ -74,6 +97,8 @@ services:
       loans:
         condition: service_healthy
       cards:
+        condition: service_healthy
+      redis:
         condition: service_healthy
     extends: 
       file: common-config.yml
@@ -90,6 +115,10 @@ services:
       SPRING_DATASOURCE_DRIVER_CLASS_NAME: com.mysql.cj.jdbc.Driver
       SPRING_DATASOURCE_HIKARI_INITIALIZATION_FAIL_TIMEOUT: "60000" 
       SPRING_SQL_INIT_CONTINUE_ON_ERROR: "true"
+      SPRING_DATA_REDIS_HOST: "redis"
+      SPRING_REDIS_HOST: "redis"
+      SPRING_DATA_REDIS_PORT: 6379
+      SPRING_REDIS_PORT: 6379
     ports:
       - "8080:8080"
     depends_on:
@@ -98,6 +127,8 @@ services:
       accountsdb:
         condition: service_healthy
       configserver:
+        condition: service_healthy
+      redis:
         condition: service_healthy
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:8080/actuator/health"]  
@@ -109,36 +140,42 @@ services:
       file: common-config.yml
       service: microservice-eureka-config
     
-  account2: 
-    build: 
-      context: ../../accounts
-      dockerfile: Dockerfile
-    image: microservices/account:v1
-    pull_policy: never 
-    container_name: account-service-ms-n2
-    environment:
-      SPRING_DATASOURCE_URL: jdbc:mysql://accountsdb:3306/accountsdb
-      SPRING_DATASOURCE_DRIVER_CLASS_NAME: com.mysql.cj.jdbc.Driver
-      SPRING_DATASOURCE_HIKARI_INITIALIZATION_FAIL_TIMEOUT: "60000" 
-      SPRING_SQL_INIT_CONTINUE_ON_ERROR: "true"
-    ports:
-      - "8083:8083"
-    depends_on:
-      eureka-server:
-        condition: service_healthy
-      accountsdb:
-        condition: service_healthy
-      configserver:
-        condition: service_healthy
-    healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:8083/actuator/health"]  
-      interval: 10s
-      timeout: 10s
-      retries: 10
-      start_period: 10s
-    extends: 
-      file: common-config.yml
-      service: microservice-eureka-config
+  # account2: 
+  #   build: 
+  #     context: ../../accounts
+  #     dockerfile: Dockerfile
+  #   image: microservices/account:v1
+  #   pull_policy: never 
+  #   container_name: account-service-ms-n2
+  #   environment:
+  #     SPRING_DATASOURCE_URL: jdbc:mysql://accountsdb:3306/accountsdb
+  #     SPRING_DATASOURCE_DRIVER_CLASS_NAME: com.mysql.cj.jdbc.Driver
+  #     SPRING_DATASOURCE_HIKARI_INITIALIZATION_FAIL_TIMEOUT: "60000" 
+  #     SPRING_SQL_INIT_CONTINUE_ON_ERROR: "true"
+  #     SPRING_DATA_REDIS_HOST: "redis"
+  #     SPRING_REDIS_HOST: "redis"
+  #     SPRING_DATA_REDIS_PORT: 6379
+  #     SPRING_REDIS_PORT: 6379
+  #   ports:
+  #     - "8083:8083"
+  #   depends_on:
+  #     eureka-server:
+  #       condition: service_healthy
+  #     accountsdb:
+  #       condition: service_healthy
+  #     configserver:
+  #       condition: service_healthy
+  #     redis:
+  #       condition: service_healthy
+  #   healthcheck:
+  #     test: ["CMD", "curl", "-f", "http://localhost:8083/actuator/health"]  
+  #     interval: 10s
+  #     timeout: 10s
+  #     retries: 10
+  #     start_period: 10s
+  #   extends: 
+  #     file: common-config.yml
+  #     service: microservice-eureka-config
           
   loans: 
     build: 
