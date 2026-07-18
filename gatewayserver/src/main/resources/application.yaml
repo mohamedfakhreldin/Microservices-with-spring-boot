@@ -46,6 +46,10 @@ management:
   info:
     env:
       enabled: true
+  metrics:
+    tags:
+      application: ${spring.application.name}
+
 eureka:
   instance:
     preferIpAddress: false
@@ -54,9 +58,7 @@ eureka:
     registerWithEureka: true
     serviceUrl:
       defaultZone: http://localhost:8070/eureka/
-info:
-    name: "cards"
-    description: "Cards microservices"
+
 
 logging:
     level:

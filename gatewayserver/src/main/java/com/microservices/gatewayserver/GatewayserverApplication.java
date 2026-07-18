@@ -41,6 +41,7 @@ public class GatewayserverApplication {
 						// 		.setStatuses(HttpStatus.BAD_GATEWAY, HttpStatus.GATEWAY_TIMEOUT)
 						// 		.setBackoff(Duration.ofMillis(100), Duration.ofMillis(1000), 2, true))
 						
+						
 				.uri("lb://ACCOUNTS"))
 			.route("loans_route", r -> r.path("/microservice/loans/**")
 				.filters(f -> f.rewritePath("/microservice/loans/(?<segment>.*)", "/${segment}")
