@@ -17,6 +17,9 @@ import com.microservices.loans.dto.LoansContactInfoDto;
 import com.microservices.loans.dto.LoansDto;
 import com.microservices.loans.dto.ResponseDto;
 import com.microservices.loans.services.LoanService;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 
 import jakarta.validation.Valid;
@@ -41,6 +44,8 @@ public class LoanController {
     private final LoanService loanService;
     @Autowired
     private final LoansContactInfoDto loansContactInfoDto;
+    private static final Logger logger = LoggerFactory.getLogger(LoanController.class);
+
     @PostMapping
     @Operation(
         summary = "Create Loan API",
@@ -65,7 +70,9 @@ public class LoanController {
     public ResponseEntity<LoansDto> fetchLoanDetails(@RequestParam
                                                                @ValidMobile
                                                                String mobileNumber) {
+        logger.debug("fetchLoanDetails method started");
         LoansDto loansDto = loanService.fetchLoan(mobileNumber);
+        logger.debug("fetchLoanDetails method ended");
         return ResponseEntity.status(HttpStatus.OK).body(loansDto);
     }
 

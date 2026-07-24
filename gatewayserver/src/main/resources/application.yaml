@@ -6,7 +6,7 @@ spring:
     cloud:
     httpclient:
       connect-timeout: 1000
-      response-timeout: 2000
+      response-timeout: 20000
       redis:
         host: "localhost"
         port: 6379
@@ -36,6 +36,14 @@ spring:
 
 
 management:
+  tracing:
+    sampling:
+      # Trace every request for local dev so you actually see something in Tempo.
+      # Dial this down (e.g. 0.1) before running this in production.
+       probability: 1.0
+    propagation:
+      type: w3c
+  
   endpoints:
     web:
       exposure:
@@ -46,6 +54,18 @@ management:
   info:
     env:
       enabled: true
+  # tracing:
+  #   sampling:
+  #      probability: 1.0
+    propagation:
+      type: w3c 
+  # otlp:
+  #   tracing:
+  #     endpoint: "http://tempo:4318/v1/traces"
+  metrics:
+    tags:
+      application: ${spring.application.name}
+
 eureka:
   instance:
     preferIpAddress: false
@@ -54,15 +74,15 @@ eureka:
     registerWithEureka: true
     serviceUrl:
       defaultZone: http://localhost:8070/eureka/
-info:
-    name: "cards"
-    description: "Cards microservices"
+
 
 logging:
     level:
       com:
           microservices:
             gatewayserver: DEBUG
+    pattern:
+         level: "%5p [${spring.application.name},%X{trace_id:-},%X{span_id:-}]"
 
 
 resilience4j.circuitbreaker:

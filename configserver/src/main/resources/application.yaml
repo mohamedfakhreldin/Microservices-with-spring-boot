@@ -25,9 +25,39 @@ server:
 encrypt:
    key: 56564we4feascdffw35354wefe
 
+eureka:
+  client:
+    register-with-eureka: false
+    fetch-registry: false
+  server:
+    wait-time-in-ms-when-sync-empty: 0
 
 management:
+  tracing:
+    sampling:
+      # Trace every request for local dev so you actually see something in Tempo.
+      # Dial this down (e.g. 0.1) before running this in production.
+       probability: 1.0
+    propagation:
+      type: w3c
+  
   endpoints:
     web:
       exposure:
         include: "*"
+  endpoint:
+    shutdown:
+      access: unrestricted
+  info:
+    env:
+      enabled: true
+  metrics:
+    tags:
+      application: ${spring.application.name}
+logging:
+  level:
+    com:
+      microservices:
+        configserver: DEBUG
+  pattern:
+    level: "%5p [${spring.application.name},%X{traceId:-},%X{spanId:-}]"

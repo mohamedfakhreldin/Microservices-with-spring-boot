@@ -25,6 +25,7 @@ import com.microservices.accounts.validation.ValidMobile;
 
 import io.github.resilience4j.ratelimiter.annotation.RateLimiter;
 import io.github.resilience4j.retry.annotation.Retry;
+import io.opentelemetry.api.trace.Tracer;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -52,6 +53,8 @@ public class AccountController {
     @Autowired
     private final AccountsContactInfoDto accountsContactInfoDto;
     private static final Logger logger = LoggerFactory.getLogger(AccountController.class);
+    private final Tracer tracer;
+     
     @PostMapping
     @Operation(
         summary = "Create Account API",

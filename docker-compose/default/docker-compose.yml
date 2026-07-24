@@ -1,6 +1,6 @@
 include:
   - microservices-db.yml
-
+  - ../observability/loki/docker-compose.yaml
 services:
   redis:
     image: redis:alpine
@@ -27,6 +27,8 @@ services:
       container_name: eureka-server
       ports:
         - "8070:8070"
+      environment:
+        OTEL_SERVICE_NAME: eurekaserver
       healthcheck:
         test: ["CMD", "curl", "-f", "http://localhost:8070/actuator/health"]
         interval: 10s
@@ -63,6 +65,8 @@ services:
     container_name: configserver-service
     ports:
       - "8071:8071"
+    environment:
+        OTEL_SERVICE_NAME: configserver
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:8071/actuator/health"]  
       interval: 10s
@@ -74,7 +78,8 @@ services:
       service: microservice-base-config
     depends_on:
       rabbitmQ:
-        condition: service_healthy      
+        condition: service_healthy    
+      
   gatewayserver: 
     build: 
       context: ../../gatewayserver
@@ -83,6 +88,7 @@ services:
     pull_policy: never 
     container_name: gateway-service
     environment:
+      OTEL_SERVICE_NAME: gatewayserver
       SPRING_CLOUD_GATEWAY_DISCOVERY_CLIENT_ENABLED: "true"
       SPRING_REDIS_HOST: "redis"
       SPRING_REDIS_PORT: 6379
@@ -111,6 +117,7 @@ services:
     pull_policy: never 
     container_name: account-service
     environment:
+      OTEL_SERVICE_NAME: accounts
       SPRING_DATASOURCE_URL: jdbc:mysql://accountsdb:3306/accountsdb
       SPRING_DATASOURCE_DRIVER_CLASS_NAME: com.mysql.cj.jdbc.Driver
       SPRING_DATASOURCE_HIKARI_INITIALIZATION_FAIL_TIMEOUT: "60000" 
@@ -131,7 +138,7 @@ services:
       redis:
         condition: service_healthy
     healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:8080/actuator/health"]  
+      test: ["CMD", "curl", "-f", "http://localhost:8080/actuator/health/readiness"]  
       interval: 10s
       timeout: 10s
       retries: 10
@@ -185,6 +192,7 @@ services:
   
     container_name: loans-service
     environment:
+      OTEL_SERVICE_NAME: loans
       SPRING_DATASOURCE_URL: jdbc:mysql://loansdb:3306/loansdb
       SPRING_DATASOURCE_DRIVER_CLASS_NAME: com.mysql.cj.jdbc.Driver
       SPRING_DATASOURCE_HIKARI_INITIALIZATION_FAIL_TIMEOUT: "60000" 
@@ -219,6 +227,7 @@ services:
     pull_policy: never 
     container_name: cards-service
     environment:
+      OTEL_SERVICE_NAME: cards
       SPRING_APPLICATION_JSON: '{"spring":{"datasource":{"url":"jdbc:mysql://cardsdb:3306/cardsdb","driver-class-name":"com.mysql.cj.jdbc.Driver"}}}'
       SPRING_DATASOURCE_HIKARI_INITIALIZATION_FAIL_TIMEOUT: "60000" 
       SPRING_SQL_INIT_CONTINUE_ON_ERROR: "true"

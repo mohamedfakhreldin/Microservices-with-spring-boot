@@ -11,6 +11,8 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 
 import com.microservices.cards.constants.CardsConstants;
@@ -23,6 +25,7 @@ import com.microservices.cards.services.CardService;
 import jakarta.validation.Valid;
 import com.microservices.cards.validation.ValidMobile;
 
+import io.opentelemetry.api.trace.Tracer;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -42,6 +45,8 @@ public class CardController {
     private final CardService cardService;
     @Autowired
     private final CardsContactInfoDto cardsContactInfoDto;
+    private static final Logger logger = LoggerFactory.getLogger(CardController.class);
+    private final Tracer tracer;
     @PostMapping
     @Operation(
         summary = "Create Card API",
@@ -53,7 +58,9 @@ public class CardController {
     public ResponseEntity<ResponseDto> createCard(@Valid @RequestParam 
                                                                 @ValidMobile 
                                                                 String mobileNumber) {
+        logger.debug("createCard method started");
         cardService.createCard(mobileNumber);
+        logger.debug("createCard method ended");
         return ResponseEntity
                 .status(HttpStatus.CREATED)
                 .body(new ResponseDto(CardsConstants.STATUS_201, CardsConstants.MESSAGE_201));

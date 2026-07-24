@@ -34,11 +34,13 @@ public class GatewayserverApplication {
 			.route("accounts_route", r -> r.path("/microservice/accounts/**")
 				.filters(f -> f.rewritePath("/microservice/accounts/(?<segment>.*)", "/${segment}")
 						.addResponseHeader("X-Response-time", LocalDateTime.now().toString())
-							.setFallbackUri("forward:/fallback"))
+						.circuitBreaker(config -> config.setName("accountsCircuitBreaker")
+								.setFallbackUri("forward:/fallback")))
 						// .retry(retryConfig -> retryConfig.setRetries(3)
 						// 		.setMethods(HttpMethod.GET)
 						// 		.setStatuses(HttpStatus.BAD_GATEWAY, HttpStatus.GATEWAY_TIMEOUT)
 						// 		.setBackoff(Duration.ofMillis(100), Duration.ofMillis(1000), 2, true))
+						
 						
 				.uri("lb://ACCOUNTS"))
 			.route("loans_route", r -> r.path("/microservice/loans/**")

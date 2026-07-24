@@ -28,6 +28,18 @@ spring:
 
 
 management:
+  tracing:
+    sampling:
+      # Trace every request for local dev so you actually see something in Tempo.
+      # Dial this down (e.g. 0.1) before running this in production.
+       probability: 1.0
+    propagation:
+      type: w3c
+  
+  
+  metrics:
+    tags:
+      application: ${spring.application.name}
   endpoints:
     web:
       exposure:
@@ -39,6 +51,15 @@ management:
   info:
     env:
       enabled: true
+
+logging:
+  level:
+    com:
+      microservices:
+        cards: DEBUG
+  pattern:
+       level: "%5p [${spring.application.name},%X{traceId:-},%X{spanId:-}]"
+
 eureka:
   instance:
     preferIpAddress: true

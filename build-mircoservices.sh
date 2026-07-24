@@ -15,9 +15,13 @@ mvn clean package -DskipTests
 # LOANS BUILD
 cd ..
 cd loans
-mvn spring-boot:build-image
+mvn clean package -DskipTests
 
 # EUREKA SERVER BUILD
 cd ..
-cd eureka-server
-mvn clean package
+cd eurekaserver
+mvn clean package -DskipTests
+#GATEWAY SERVER BUILD
+cd ..
+cd gatewayserver
+mvn clean package -DskipTests

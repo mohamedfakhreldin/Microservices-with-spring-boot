@@ -13,9 +13,20 @@ services:
     environment:
       EUREKA_INSTANCE_PREFERIPADDRESS: "true"
      # EUREKA_INSTANCE_HOSTNAME: "localhost"
+      OTEL_LOGS_MDC_SET_CONTEXT_DATA_ENABLED: "true"
+      OTEL_INSTRUMENTATION_LOGBACK_MDC_ENABLED: "true"
       SPRING_RABBITMQ_HOST: "rabbitmQ"
       CONFIGSERVER_HOST: configserver
-      
+      OTEL_EXPORTER_OTLP_ENABLED: "true"
+      MANAGEMENT_OPENTELEMETRY_TRACING_EXPORT_OTLP_ENABLED: "true"
+      MANAGEMENT_OPENTELEMETRY_TRACING_EXPORT_OTLP_ENDPOINT: "http://tempo:4318/v1/traces"
+      MANAGEMENT_METRICS_EXPORT_OTLP_ENABLED: "false"
+      OTEL_EXPORTER_OTLP_ENDPOINT: "http://tempo:4318"
+      OTEL_EXPORTER_OTLP_PROTOCOL: "http/protobuf" 
+      OTEL_METRICS_EXPORTER: "none"
+      OTEL_INSTRUMENTATION_RABBITMQ_ENABLED: false
+      OTEL_LOGS_EXPORTER: none
+      OTEL_PROPAGATORS: "tracecontext"  # ensure W3C across all services
   microservice-eureka-config:
     extends:
       service: microservice-base-config
