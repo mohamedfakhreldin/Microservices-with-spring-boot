@@ -1,0 +1,91 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: accounts-deployment
+  labels:
+    app: accounts
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: accounts
+  template:
+    metadata:
+      labels:
+        app: accounts
+    spec:
+      containers:
+      - name: accounts
+        image: microservices/account:v1
+        imagePullPolicy: Never
+        ports:
+        - containerPort: 8080
+        env:
+        - name: MANAGEMENT_OTLP_METRICS_EXPORT_ENABLED
+          value: "false"
+        - name: SPRING_APPLICATION_NAME
+          valueFrom:
+            configMapKeyRef:
+              name: microservices-configmap
+              key: ACCOUNTS_APPLICATION_NAME
+        - name: SPRING_PROFILES_ACTIVE
+          valueFrom: 
+            configMapKeyRef:
+              name: microservices-configmap
+              key: SPRING_PROFILES_ACTIVE
+        - name: SPRING_CONFIG_IMPORT
+          valueFrom: 
+            configMapKeyRef:
+              name: microservices-configmap
+              key: SPRING_CONFIG_IMPORT
+        - name: EUREKA_CLIENT_SERVICEURL_DEFAULTZONE
+          valueFrom: 
+            configMapKeyRef:
+              name: microservices-configmap
+              key: EUREKA_CLIENT_SERVICEURL_DEFAULTZONE
+        - name: SPRING_DATASOURCE_URL
+          value: "jdbc:mysql://accountsdb:3306/accountsdb?createDatabaseIfNotExist=true"
+        - name: SPRING_DATASOURCE_USERNAME
+          value: "root"
+        - name: SPRING_DATASOURCE_PASSWORD
+          value: "root"
+        - name: SPRING_RABBITMQ_USERNAME
+          valueFrom: 
+            configMapKeyRef:
+              name: microservices-configmap
+              key: SPRING_RABBITMQ_USERNAME
+        - name: SPRING_RABBITMQ_PASSWORD
+          valueFrom: 
+            configMapKeyRef:
+              name: microservices-configmap
+              key: SPRING_RABBITMQ_PASSWORD
+        - name: SPRING_RABBITMQ_VHOST
+          valueFrom: 
+            configMapKeyRef:
+              name: microservices-configmap
+              key: SPRING_RABBITMQ_VHOST
+        - name: SPRING_RABBITMQ_HOST
+          valueFrom: 
+            configMapKeyRef:
+              name: microservices-configmap
+              key: SPRING_RABBITMQ_HOST
+        - name: SPRING_RABBITMQ_PORT
+          valueFrom: 
+            configMapKeyRef:
+              name: microservices-configmap
+              key: SPRING_RABBITMQ_PORT
+        - name: MYSQL_ROOT_HOST
+          value: "%"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: accounts
+spec:
+  selector:
+    app: accounts
+  type: LoadBalancer
+  ports:
+    - protocol: TCP
+      port: 8080
+      targetPort: 8080

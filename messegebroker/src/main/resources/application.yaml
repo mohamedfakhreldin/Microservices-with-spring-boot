@@ -1,0 +1,23 @@
+server:
+  port: 9010
+
+spring:
+  application:
+    name: messegebroker
+  cloud:
+    function:
+      definition: email|sms
+    stream:
+      bindings:
+        emailsms-in-0:
+          destination: send-communication
+          group: messegebroker
+        emailsms-out-0:
+          destination: communication-sent
+
+      
+    rabbitmq:
+      host: rabbitmq
+      port: 5672
+      username: guest
+      password: guest

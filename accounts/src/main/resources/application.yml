@@ -3,9 +3,19 @@ server:
     
 spring:
     cloud:
-      openfeign:
-        circuitbreaker:
-          enabled: true
+        stream:
+          function:
+            definition: updateCommunication
+          bindings:
+            updateCommunication-in-0:
+              destination: communication-sent
+              group: ${spring.application.name}
+            sendCommunication-out-0:
+              destination: send-communication
+              
+          openfeign:
+            circuitbreaker:
+              enabled: true
     application:
         name: accounts
     config:

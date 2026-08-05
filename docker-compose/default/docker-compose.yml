@@ -92,8 +92,25 @@ services:
       service: microservice-base-config
     depends_on:
       rabbitmQ:
-        condition: service_healthy    
-      
+        condition: service_healthy
+  messegebroker:
+      build:
+        context: ../../messegebroker
+        dockerfile: Dockerfile
+      image: microservices/messegebroker:v1
+      pull_policy: never
+      container_name: messegebroker
+      ports:
+        - "9070:9070"
+      environment:
+        OTEL_SERVICE_NAME: messegebroker
+  
+      depends_on:
+        rabbitmQ:
+          condition: service_healthy
+      extends:
+        file: common-config.yml
+        service: microservice-base-config
   gatewayserver: 
     build: 
       context: ../../gatewayserver
@@ -250,6 +267,7 @@ services:
     depends_on:
       eureka-server:
         condition: service_healthy
+      
       cardsdb:
         condition: service_healthy      
       configserver:

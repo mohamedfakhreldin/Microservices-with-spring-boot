@@ -1,0 +1,61 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: configserver-deployment
+  labels:
+    app: configserver
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: configserver
+  template:
+    metadata:
+      labels:
+        app: configserver
+    spec:
+      containers:
+      - name: configserver
+        image: microservices/configserver:v1
+        imagePullPolicy: Never
+        ports:
+        - containerPort: 8071
+        env:
+        - name: SPRING_RABBITMQ_USERNAME
+          valueFrom: 
+            configMapKeyRef:
+              name: microservices-configmap
+              key: SPRING_RABBITMQ_USERNAME
+        - name: SPRING_RABBITMQ_PASSWORD
+          valueFrom: 
+            configMapKeyRef:
+              name: microservices-configmap
+              key: SPRING_RABBITMQ_PASSWORD
+        - name: SPRING_RABBITMQ_VHOST
+          valueFrom: 
+            configMapKeyRef:
+              name: microservices-configmap
+              key: SPRING_RABBITMQ_VHOST
+        - name: SPRING_RABBITMQ_HOST
+          valueFrom: 
+            configMapKeyRef:
+              name: microservices-configmap
+              key: SPRING_RABBITMQ_HOST
+        - name: SPRING_RABBITMQ_PORT
+          valueFrom: 
+            configMapKeyRef:
+              name: microservices-configmap
+              key: SPRING_RABBITMQ_PORT
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: configserver
+spec:
+  selector:
+    app: configserver
+  type: LoadBalancer
+  ports:
+    - protocol: TCP
+      port: 8071
+      targetPort: 8071

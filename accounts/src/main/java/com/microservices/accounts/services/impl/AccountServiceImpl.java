@@ -4,9 +4,11 @@ import java.time.LocalDateTime;
 import java.util.Optional;
 import java.util.Random;
 
+import org.springframework.cloud.stream.function.StreamBridge;
 import org.springframework.stereotype.Service;
 
 import com.microservices.accounts.constants.AccountsConstants;
+import com.microservices.accounts.dto.AccountMsgDto;
 import com.microservices.accounts.dto.AccountsDto;
 import com.microservices.accounts.dto.CustomerDto;
 import com.microservices.accounts.entity.account.Account;
@@ -19,7 +21,11 @@ import com.microservices.accounts.repository.AccountRepository;
 import com.microservices.accounts.repository.CustomerRepository;
 import com.microservices.accounts.services.AccountService;
 
+
 import lombok.AllArgsConstructor;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 
 @Service
 @AllArgsConstructor
@@ -27,7 +33,10 @@ public class AccountServiceImpl implements AccountService {
 
     private CustomerRepository customerRepository;
     private AccountRepository accountsRepository;
+    private final StreamBridge streamBridge;
 
+    private static final Logger log = LoggerFactory.getLogger(AccountServiceImpl.class);
+    
       @Override
     public void createAccount(CustomerDto customerDto) {
         Customer customer = CustomerMapper.mapToCustomer(customerDto, new Customer());
@@ -54,6 +63,7 @@ public class AccountServiceImpl implements AccountService {
         newAccount.setAccountNumber(randomAccNumber);
         newAccount.setAccountType(AccountsConstants.SAVINGS);
         newAccount.setBranchAddress(AccountsConstants.ADDRESS);
+        sendCommunication(newAccount, customer);
         return newAccount;
     }
 
@@ -114,5 +124,11 @@ public class AccountServiceImpl implements AccountService {
         customerRepository.delete(customer);
         return true;
     }
-    
+        private void sendCommunication(Account account, Customer customer) {
+        var accountsMsgDto = new AccountMsgDto(customer.getEmail(), account.getAccountNumber(),customer.getName(),
+                 customer.getMobileNumber());
+        log.info("Sending Communication request for the details: {}", accountsMsgDto);
+        var result = streamBridge.send("sendCommunication-out-0", accountsMsgDto);
+        log.info("Is the Communication request successfully triggered ? : {}", result);
+    }
 }

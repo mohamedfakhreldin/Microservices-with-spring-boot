@@ -25,3 +25,7 @@ mvn clean package -DskipTests
 cd ..
 cd gatewayserver
 mvn clean package -DskipTests
+#MESSAGEBROKER BUILD
+cd ..
+cd messegebroker
+mvn clean package -DskipTests
