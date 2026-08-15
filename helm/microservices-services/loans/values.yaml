@@ -1,0 +1,26 @@
+deployment:
+  name: loans
+  appLabel: loans
+  replicaCount: 1
+  image: 
+    name: loans
+    tag: v1
+    pullPolicy: IfNotPresent
+  service:
+    name: loans
+    type: ClusterIP
+    port: 8080
+    targetPort: 8081
+  database:
+    host: "loansdb"
+    port: 3306
+    name: "loansdb"
+    username: "root"
+    password: "root"
+rabbitmq_enabled: true
+eureka_enabled: true
+config_enabled: true
+db_enabled: true
+resourceServer_enabled: false
+otel_enabled: true
+application_name: loans

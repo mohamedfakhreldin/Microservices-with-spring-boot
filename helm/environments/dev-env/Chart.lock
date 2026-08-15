@@ -1,0 +1,30 @@
+dependencies:
+- name: microservices-common
+  repository: file://../../microservices-common
+  version: 0.1.0
+- name: configserver
+  repository: file://../../microservices-services/configserver
+  version: 0.1.0
+- name: eurekaserver
+  repository: file://../../microservices-services/eurekaserver
+  version: 0.1.0
+- name: accounts
+  repository: file://../../microservices-services/accounts
+  version: 0.1.0
+- name: cards
+  repository: file://../../microservices-services/cards
+  version: 0.1.0
+- name: loans
+  repository: file://../../microservices-services/loans
+  version: 0.1.0
+- name: gatewayserver
+  repository: file://../../microservices-services/gatewayserver
+  version: 0.1.0
+- name: messege
+  repository: file://../../microservices-services/messege
+  version: 0.1.0
+- name: dbs
+  repository: file://../../microservices-services/dbs
+  version: 0.1.0
+digest: sha256:94aee4baa5a75367d44457d86da5b20d8ab8882423e1bcaca2d341471df61719
+generated: "2026-08-12T22:59:00.057869+03:00"

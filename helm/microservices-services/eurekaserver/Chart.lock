@@ -1,0 +1,6 @@
+dependencies:
+- name: microservices-common
+  repository: file://../../microservices-common
+  version: 0.1.0
+digest: sha256:8c45e2616209a7d80c3228d56c958c4a3dd5760b320fd31e6ba853d168465ad5
+generated: "2026-08-12T23:02:20.8889577+03:00"

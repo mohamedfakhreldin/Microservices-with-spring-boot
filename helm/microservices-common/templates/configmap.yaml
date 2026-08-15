@@ -1,0 +1,33 @@
+{{- define "microservice-configmap" -}}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ .Values.global.configmap.name }}
+data:
+  SPRING_PROFILES_ACTIVE: {{ .Values.global.profile | quote }}
+  SPRING_CONFIG_IMPORT: {{ .Values.global.configserver.url | quote }}
+  EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: {{ .Values.global.eurekaServer.url | quote }}
+  CONFIGSERVER_APPLICATION_NAME: {{ .Values.global.configserver.name | quote }}
+  KC_BOOTSTRAP_ADMIN_USERNAME: {{ .Values.global.keycloak.username | quote }}
+  KC_BOOTSTRAP_ADMIN_PASSWORD: {{ .Values.global.keycloak.password | quote }}
+  RABBITMQ_DEFAULT_USER: {{ .Values.global.rabbitmq.username | quote }}
+  RABBITMQ_DEFAULT_PASS: {{ .Values.global.rabbitmq.password | quote }}
+  RABBITMQ_DEFAULT_VHOST: {{ .Values.global.rabbitmq.vhost | quote }}
+  RABBITMQ_DEFAULT_HOST: {{ .Values.global.rabbitmq.host | quote }}
+  RABBITMQ_DEFAULT_PORT: {{ .Values.global.rabbitmq.port | quote }}
+  SPRING_RABBITMQ_HOST: {{ .Values.global.rabbitmq.host | quote }}
+  SPRING_RABBITMQ_PORT: {{ .Values.global.rabbitmq.port | quote }}
+  SPRING_RABBITMQ_USERNAME: {{ .Values.global.rabbitmq.username | quote }}
+  SPRING_RABBITMQ_PASSWORD: {{ .Values.global.rabbitmq.password | quote }}
+  SPRING_RABBITMQ_VIRTUAL_HOST: {{ .Values.global.rabbitmq.vhost | quote }}
+  # Spring Cloud Stream / Bus Binders (THIS OVERRIDES STREAM BINDER LOCALHOST)
+  SPRING_CLOUD_STREAM_BINDER_RABBIT_HOST: {{ .Values.global.rabbitmq.host | quote }}
+  SPRING_CLOUD_STREAM_BINDER_RABBIT_PORT: {{ .Values.global.rabbitmq.port | quote }}
+  SPRING_CLOUD_STREAM_BINDER_RABBIT_VIRTUAL_HOST: {{ .Values.global.rabbitmq.vhost | quote }}
+  SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK-SET-URI: {{ .Values.global.jwt.url | quote }}
+  
+  OTEL_EXPORTER_OTLP_ENDPOINT: {{ .Values.global.otel.endpoint | quote }}
+  OTEL_METRICS_EXPORTER: {{ .Values.global.otel.metrics.exporter | quote }}
+  OTEL_LOGS_EXPORTER: {{ .Values.global.otel.logs.exporter | quote }}
+  OTEL_SERVICE_NAME: {{ .Values.application_name }}
+{{- end -}}

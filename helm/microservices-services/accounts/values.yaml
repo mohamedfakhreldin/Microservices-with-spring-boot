@@ -1,0 +1,32 @@
+global:
+  configmap:
+    name: "microservice-configmap"
+global:
+  configmap:
+    name: "microservice-configmap"
+deployment:
+  name: accounts
+  appLabel: accounts
+  replicaCount: 1
+  image: 
+    name: account
+    tag: v1
+    pullPolicy: IfNotPresent
+  service:
+    name: accounts
+    type: ClusterIP
+    port: 8080
+    targetPort: 8080
+  database:
+    host: "accountsdb"
+    port: 3306
+    name: "accountsdb"
+    username: "root"
+    password: "root"
+rabbitmq_enabled: true
+eureka_enabled: true
+config_enabled: true
+db_enabled: true
+resourceServer_enabled: false
+otel_enabled: true
+application_name: accounts

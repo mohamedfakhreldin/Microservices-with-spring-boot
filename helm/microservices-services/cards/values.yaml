@@ -1,0 +1,32 @@
+global:
+  configmap:
+    name: "microservice-configmap"
+global:
+  configmap:
+    name: "microservice-configmap"
+deployment:
+  name: cards
+  appLabel: cards
+  replicaCount: 1
+  image: 
+    name: card
+    tag: v1
+    pullPolicy: IfNotPresent
+  service:
+    name: cards
+    type: ClusterIP
+    port: 8082
+    targetPort: 8081
+  database:
+    host: "cardsdb"
+    port: 3306
+    name: "cardsdb"
+    username: "root"
+    password: "root"
+rabbitmq_enabled: true
+eureka_enabled: true
+config_enabled: true
+db_enabled: true
+resourceServer_enabled: false
+otel_enabled: true
+application_name: cards

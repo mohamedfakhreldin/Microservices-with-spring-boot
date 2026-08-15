@@ -1,0 +1,17 @@
+{{- define "microservice-service" -}}
+{{- if .Values.deployment.service }}
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ .Values.deployment.service.name }}
+spec:
+  selector:
+    app: {{ .Values.deployment.service.name }}
+  type: {{ .Values.deployment.service.type }}
+  ports:
+    - name: http
+      protocol: TCP
+      port: {{ .Values.deployment.service.port }}
+      targetPort: {{ .Values.deployment.service.targetPort }}
+{{- end }}
+{{- end -}}

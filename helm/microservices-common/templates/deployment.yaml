@@ -1,0 +1,153 @@
+{{- define "microservice.deployment" -}}
+{{- if .Values.deployment }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Values.deployment.name }}
+  labels:
+    app: {{ .Values.deployment.name }}
+spec:
+  replicas: {{ .Values.deployment.replicaCount }}
+  selector:
+    matchLabels:
+      app: {{ .Values.deployment.name }}
+  template:
+    metadata:
+      labels:
+        app: {{ .Values.deployment.name }}
+    spec:
+      containers:
+      - name: {{ .Values.deployment.name }}
+        image: "microservices/{{ .Values.deployment.image.name }}:{{ .Values.deployment.image.tag }}"
+        imagePullPolicy: {{ .Values.deployment.image.pullPolicy }}
+        ports:
+        - containerPort: {{ .Values.deployment.service.targetPort }}
+        env:
+        - name: MANAGEMENT_OTLP_METRICS_EXPORT_ENABLED
+          value: "true"
+        {{- if .Values.otel_enabled }}
+        - name: OTEL_EXPORTER_OTLP_ENDPOINT
+          valueFrom: 
+            configMapKeyRef:
+              name: {{ .Values.global.configmap.name }}
+              key: OTEL_EXPORTER_OTLP_ENDPOINT
+        - name: OTEL_METRICS_EXPORTER
+          valueFrom: 
+            configMapKeyRef:
+              name: {{ .Values.global.configmap.name }}
+              key: OTEL_METRICS_EXPORTER
+        - name: OTEL_LOGS_EXPORTER
+          valueFrom:
+            configMapKeyRef:
+              name: {{ .Values.global.configmap.name }}
+              key: OTEL_LOGS_EXPORTER
+        - name: OTEL_SERVICE_NAME
+          value: {{ .Values.application_name }}
+        {{- end }}
+        - name: SPRING_APPLICATION_NAME
+          value: {{ .Values.application_name }}
+        - name: SPRING_PROFILES_ACTIVE
+          valueFrom: 
+            configMapKeyRef:
+              name: {{ .Values.global.configmap.name }}
+              key: SPRING_PROFILES_ACTIVE
+        {{- if .Values.config_enabled }}
+        - name: SPRING_CONFIG_IMPORT
+          valueFrom: 
+            configMapKeyRef:
+              name: {{ .Values.global.configmap.name }}
+              key: SPRING_CONFIG_IMPORT
+        {{- end }}
+        {{- if .Values.eureka_enabled }}
+        - name: EUREKA_CLIENT_SERVICEURL_DEFAULTZONE
+          valueFrom: 
+            configMapKeyRef:
+              name: {{ .Values.global.configmap.name }}
+              key: EUREKA_CLIENT_SERVICEURL_DEFAULTZONE
+        {{- end }}
+        {{- if .Values.rabbitmq_enabled }}
+        - name: SPRING_RABBITMQ_USERNAME
+          valueFrom: 
+            configMapKeyRef:
+              name: {{ .Values.global.configmap.name }}
+              key: SPRING_RABBITMQ_USERNAME
+        - name: SPRING_RABBITMQ_PASSWORD
+          valueFrom: 
+            configMapKeyRef:
+              name: {{ .Values.global.configmap.name }}
+              key: SPRING_RABBITMQ_PASSWORD
+        - name: SPRING_RABBITMQ_VIRTUAL_HOST
+          valueFrom: 
+            configMapKeyRef:
+              name: {{ .Values.global.configmap.name }}
+              key: SPRING_RABBITMQ_VIRTUAL_HOST
+        - name: SPRING_RABBITMQ_HOST
+          valueFrom: 
+            configMapKeyRef:
+              name: {{ .Values.global.configmap.name }}
+              key: SPRING_RABBITMQ_HOST
+        - name: SPRING_RABBITMQ_PORT
+          valueFrom: 
+            configMapKeyRef:
+              name: {{ .Values.global.configmap.name }}
+              key: SPRING_RABBITMQ_PORT
+        - name: SPRING_CLOUD_STREAM_BINDER_RABBIT_HOST
+          valueFrom: 
+            configMapKeyRef:
+              name: {{ .Values.global.configmap.name }}
+              key: SPRING_CLOUD_STREAM_BINDER_RABBIT_HOST
+        - name: SPRING_CLOUD_STREAM_BINDER_RABBIT_PORT
+          valueFrom: 
+            configMapKeyRef:
+              name: {{ .Values.global.configmap.name }}
+              key: SPRING_CLOUD_STREAM_BINDER_RABBIT_PORT
+        - name: SPRING_CLOUD_STREAM_BINDER_RABBIT_VIRTUAL_HOST
+          valueFrom: 
+            configMapKeyRef:
+              name: {{ .Values.global.configmap.name }}
+              key: SPRING_CLOUD_STREAM_BINDER_RABBIT_VIRTUAL_HOST
+        {{- end }}
+        {{- if .Values.db_enabled }}
+        - name: SPRING_DATASOURCE_URL
+          value: "jdbc:mysql://{{ .Values.deployment.database.host }}:{{ .Values.deployment.database.port }}/{{ .Values.deployment.database.name }}?createDatabaseIfNotExist=true"
+        - name: SPRING_DATASOURCE_USERNAME
+          value: "{{ .Values.deployment.database.username }}"
+        - name: SPRING_DATASOURCE_PASSWORD
+          value: "{{ .Values.deployment.database.password }}"
+        # - name: SPRING_RABBITMQ_USERNAME
+        #   valueFrom: 
+        #     configMapKeyRef:
+        #       name: {{ .Values.global.configmap.name }}
+        #       key: SPRING_RABBITMQ_USERNAME
+        # - name: SPRING_RABBITMQ_PASSWORD
+        #   valueFrom: 
+        #     configMapKeyRef:
+        #       name: {{ .Values.global.configmap.name }}
+        #       key: SPRING_RABBITMQ_PASSWORD
+        # - name: SPRING_RABBITMQ_VHOST
+        #   valueFrom: 
+        #     configMapKeyRef:
+        #       name: {{ .Values.global.configmap.name }}
+        #       key: SPRING_RABBITMQ_VHOST
+        # - name: SPRING_RABBITMQ_HOST
+        #   valueFrom: 
+        #     configMapKeyRef:
+        #       name: {{ .Values.global.configmap.name }}
+        #       key: SPRING_RABBITMQ_HOST
+        # - name: SPRING_RABBITMQ_PORT
+        #   valueFrom: 
+        #     configMapKeyRef:
+        #       name: {{ .Values.global.configmap.name }}
+        #       key: SPRING_RABBITMQ_PORT
+        - name: MYSQL_ROOT_HOST
+          value: "%"
+        {{- end }}
+        {{- if .Values.resourceServer_enabled }}
+        - name: SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK-SET-URI
+          valueFrom: 
+            configMapKeyRef:
+              name: {{ .Values.global.configmap.name }}
+              key: SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK-SET-URI
+        {{- end }}
+    {{- end -}}
+{{- end -}}

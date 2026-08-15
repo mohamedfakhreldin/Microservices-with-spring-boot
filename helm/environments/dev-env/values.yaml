@@ -1,0 +1,38 @@
+global:
+  configmap:
+    name: "microservice-configmap"
+  profile: "default"
+  configserver:
+    name: "configserver"
+    url: "optional:configserver:http://configserver:8071/"
+  eurekaServer:
+    name: "eurekaserver"
+    url: "http://eurekaserver:8070/eureka/"
+  accounts:
+    application_name: "accounts"
+  loans:
+    application_name: "loans"
+  cards:
+    application_name: "cards"
+  gateway:
+    application_name: "gatewayserver"
+  keycloak:
+    username: "user"
+    password: "user"
+    #http://tempo.helm-course-chart-qa.svc.cluster.local:3200
+    url: "http://keycloak.helm-course-chart-qa.svc.cluster.local:8080/realms/master/protocol/openid-connect/certs"
+  rabbitmq:
+    username: "guest"
+    password: "guest"
+    vhost: "/"
+    host: "rabbitmq-0.rabbitmq-headless.helm-course-chart-qa.svc.cluster.local"
+    port: "5672"
+    
+  jwt:
+    url: "http://keycloak.helm-course-chart-qa.svc.cluster.local:8080/realms/master/protocol/openid-connect/certs"
+  otel:
+    endpoint: "http://tempo.helm-course-chart-qa.svc.cluster.local:4318"
+    metrics:
+      exporter: "none"
+    logs:
+      exporter: "none"

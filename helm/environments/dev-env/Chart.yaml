@@ -1,0 +1,38 @@
+apiVersion: v2
+name: dev-env
+description: Umbrella Helm chart for all microservices environments
+
+type: application
+
+version: 0.1.0
+
+appVersion: "1.16.0"
+
+dependencies:
+  - name: microservices-common
+    version: "0.1.0"
+    repository: file://../../microservices-common
+  - name: configserver
+    version: 0.1.0
+    repository: file://../../microservices-services/configserver
+  - name: eurekaserver
+    version: 0.1.0
+    repository: file://../../microservices-services/eurekaserver
+  - name: accounts
+    version: 0.1.0
+    repository: file://../../microservices-services/accounts
+  - name: cards
+    version: 0.1.0
+    repository: file://../../microservices-services/cards
+  - name: loans
+    version: 0.1.0
+    repository: file://../../microservices-services/loans
+  - name: gatewayserver
+    version: 0.1.0
+    repository: file://../../microservices-services/gatewayserver
+  - name: messege
+    version: 0.1.0
+    repository: file://../../microservices-services/messege
+  - name: dbs
+    version: 0.1.0
+    repository: file://../../microservices-services/dbs

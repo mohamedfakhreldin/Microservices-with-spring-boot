@@ -1,0 +1,3 @@
+{{- range $key, $db := .Values.databases }}
+{{ include "microservice.db" $db }}
+{{- end }}

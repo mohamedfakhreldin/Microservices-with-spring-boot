@@ -1,0 +1,103 @@
+{{- define "microservice.db" -}}
+{{- $db := . -}}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ $db.name }}
+  labels:
+    app: {{ $db.name }}
+spec:
+  replicas: {{ default 1 $db.replicaCount }}
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: {{ $db.name }}
+  template:
+    metadata:
+      labels:
+        app: {{ $db.name }}
+    spec:
+      containers:
+        - name: {{ $db.name }}
+          image: {{ default "mysql" $db.image.repository }}:{{ default "8.0" $db.image.tag }}
+          imagePullPolicy: {{ default "IfNotPresent" $db.image.pullPolicy }}
+          ports:
+            - containerPort: {{ default 3306 $db.port }}
+          env:
+            - name: MYSQL_DATABASE
+              value: {{ $db.databaseName | quote }}
+            - name: MYSQL_ROOT_PASSWORD
+              value: {{ $db.rootPassword | quote }}
+            {{- if $db.extraEnv }}
+            {{- toYaml $db.extraEnv | nindent 12 }}
+            {{- end }}
+          volumeMounts:
+            - name: {{ $db.name }}-storage
+              mountPath: /var/lib/mysql
+          startupProbe:
+            {{- if $db.startupProbe }}
+            {{- toYaml $db.startupProbe | nindent 12 }}
+            {{- else }}
+            exec:
+              command:
+                - bash
+                - -c
+                - "mysqladmin ping -u root -p${MYSQL_ROOT_PASSWORD}"
+            initialDelaySeconds: 120
+            periodSeconds: 10
+            timeoutSeconds: 5
+            # 42 attempts * 10s = 420s (7 minutes total budget for cold boot)
+            failureThreshold: 42
+            {{- end }}
+          readinessProbe:
+            {{- if $db.readinessProbe }}
+            {{- toYaml $db.readinessProbe | nindent 12 }}
+            {{- else }}
+            exec:
+              command:
+                - bash
+                - -c
+                - "mysqladmin ping -u root -p${MYSQL_ROOT_PASSWORD}"
+            initialDelaySeconds: 120
+            periodSeconds: 30
+            timeoutSeconds: 30
+            failureThreshold: 15
+            {{- end }}
+          livenessProbe:
+            {{- if $db.livenessProbe }}
+            {{- toYaml $db.livenessProbe | nindent 12 }}
+            {{- else }}
+            exec:
+              command:
+                - bash
+                - -c
+                - "mysqladmin ping -u root -p${MYSQL_ROOT_PASSWORD}"
+            initialDelaySeconds: 120
+            periodSeconds: 30
+            timeoutSeconds: 30
+            failureThreshold: 15
+            {{- end }}
+      volumes:
+        - name: {{ $db.name }}-storage
+          {{- if and $db.persistence $db.persistence.enabled }}
+          persistentVolumeClaim:
+            claimName: {{ default (printf "%s-pvc" $db.name) $db.persistence.existingClaim }}
+          {{- else }}
+          emptyDir: {}
+          {{- end }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ $db.name }}
+spec:
+  selector:
+    app: {{ $db.name }}
+  type: {{ default "ClusterIP" $db.serviceType }}
+  ports:
+    - protocol: TCP
+      port: {{ default 3306 $db.port }}
+      targetPort: {{ default 3306 $db.port }}
+{{- end -}}

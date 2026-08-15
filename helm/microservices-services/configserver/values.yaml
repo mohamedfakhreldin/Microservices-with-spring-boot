@@ -1,0 +1,23 @@
+global:
+  configmap:
+    name: "microservice-configmap"
+deployment:
+  name: configserver
+  appLabel: configserver
+  replicaCount: 1
+  image: 
+    name: configserver
+    tag: v1
+    pullPolicy: IfNotPresent
+  service:
+    name: configserver
+    type: ClusterIP
+    port: 8071
+    targetPort: 8071
+rabbitmq_enabled: true
+eureka_enabled: false
+config_enabled: false
+db_enabled: false
+resourceServer_enabled: false
+otel_enabled: false
+application_name: configserver

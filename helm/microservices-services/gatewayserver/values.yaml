@@ -1,0 +1,23 @@
+global:
+  configmap:
+    name: "microservice-configmap"
+deployment:
+  name: gatewayserver
+  appLabel: gatewayserver
+  replicaCount: 1
+  image: 
+    name: gateway
+    tag: v1
+    pullPolicy: IfNotPresent
+  service:
+    name: gatewayserver
+    type: LoadBalancer
+    port: 8092
+    targetPort: 8072
+rabbitmq_enabled: true
+eureka_enabled: true
+config_enabled: true
+db_enabled: false
+resourceServer_enabled: true
+otel_enabled: true
+application_name: gatewayserver

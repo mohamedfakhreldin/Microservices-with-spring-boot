@@ -1,0 +1,42 @@
+databases:
+  accountsdb:
+    name: accountsdb
+    databaseName: accountsdb
+    rootPassword: root
+    port: 3306
+    replicaCount: 1
+    image:
+      repository: mysql
+      tag: latest
+      pullPolicy: IfNotPresent
+    mountPath: /var/lib/mysql
+    persistence:
+      enabled: false
+
+  cardsdb:
+    name: cardsdb
+    databaseName: cardsdb
+    rootPassword: root
+    port: 3306
+    replicaCount: 1
+    image:
+      repository: mysql
+      tag: latest
+      pullPolicy: IfNotPresent
+    mountPath: /var/lib/mysql
+    persistence:
+      enabled: false
+
+  loansdb:
+    name: loansdb
+    databaseName: loansdb
+    rootPassword: root
+    port: 3306
+    replicaCount: 1
+    image:
+      repository: mysql
+      tag: latest
+      pullPolicy: IfNotPresent
+    mountPath: /var/lib/mysql
+    persistence:
+      enabled: false

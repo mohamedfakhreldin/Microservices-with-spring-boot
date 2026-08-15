@@ -1,0 +1,23 @@
+global:
+  configmap:
+    name: "microservice-configmap"
+deployment:
+  name: messegebroker
+  appLabel: messegebroker
+  replicaCount: 1
+  image: 
+    name: messegebroker
+    tag: v1
+    pullPolicy: IfNotPresent
+  service:
+    name: messegebroker
+    type: ClusterIP
+    port: 9070
+    targetPort: 9070
+rabbitmq_enabled: true
+eureka_enabled: true
+config_enabled: true
+db_enabled: false
+resourceServer_enabled: false
+otel_enabled: false
+application_name: messegebroker

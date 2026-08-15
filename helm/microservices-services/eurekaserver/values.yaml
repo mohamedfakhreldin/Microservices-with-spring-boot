@@ -1,0 +1,23 @@
+global:
+  configmap:
+    name: "microservice-configmap"
+deployment:
+  name: eurekaserver
+  appLabel: eurekaserver
+  replicaCount: 1
+  image: 
+    name: eureka-server
+    tag: v1
+    pullPolicy: IfNotPresent
+  service:
+    name: eurekaserver
+    type: ClusterIP
+    port: 8070
+    targetPort: 8070
+rabbitmq_enabled: false
+eureka_enabled: false
+config_enabled: true
+db_enabled: false
+resourceServer_enabled: false
+otel_enabled: false
+application_name: eurekaserver
