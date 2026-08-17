@@ -12,7 +12,8 @@ class EurekaserverApplicationTests {
 			.withPropertyValues(
 					"spring.cloud.config.enabled=false",
 					"eureka.client.enabled=false",
-					"spring.main.web-application-type=none"
+					"spring.main.web-application-type=none",
+					"spring.autoconfigure.exclude=org.springframework.cloud.netflix.eureka.server.EurekaServerAutoConfiguration"
 			);
 
 	@Test

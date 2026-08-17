@@ -18,7 +18,7 @@ class AccountsApplicationTests {
 			.withPropertyValues(
 					"spring.cloud.config.enabled=false",
 					"eureka.client.enabled=false",
-					"spring.autoconfigure.exclude=org.springframework.boot.autoconfigure.jdbc.DataSourceAutoConfiguration,org.springframework.boot.autoconfigure.orm.jpa.HibernateJpaAutoConfiguration,org.springframework.boot.autoconfigure.amqp.RabbitAutoConfiguration,org.springframework.cloud.function.context.config.ContextFunctionCatalogAutoConfiguration,org.springframework.cloud.stream.config.BindingServiceConfiguration"
+					"spring.autoconfigure.exclude=org.springframework.boot.autoconfigure.jdbc.DataSourceAutoConfiguration,org.springframework.boot.autoconfigure.orm.jpa.HibernateJpaAutoConfiguration,org.springframework.boot.autoconfigure.amqp.RabbitAutoConfiguration,org.springframework.cloud.function.context.config.ContextFunctionCatalogAutoConfiguration,org.springframework.cloud.stream.config.BindingServiceConfiguration,org.springframework.cloud.bus.BusStreamAutoConfiguration,org.springframework.cloud.bus.BusAutoConfiguration,org.springframework.cloud.bus.BusShutdownAutoConfiguration"
 			);
 
 	@Test

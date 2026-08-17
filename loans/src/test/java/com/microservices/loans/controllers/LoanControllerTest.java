@@ -33,7 +33,7 @@ class LoanControllerTest {
 
     @BeforeEach
     void setUp() {
-        loanController = new LoanController(loanService, loansContactInfoDto, null);
+        loanController = new LoanController(loanService, loansContactInfoDto);
     }
 
     @Test
