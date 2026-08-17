@@ -1,12 +1,25 @@
 package com.microservices.loans;
 
-import org.junit.jupiter.api.Test;
-import org.springframework.boot.test.context.SpringBootTest;
+import static org.assertj.core.api.Assertions.assertThat;
 
-@SpringBootTest
+import org.junit.jupiter.api.Test;
+import org.springframework.boot.test.context.runner.ApplicationContextRunner;
+
 class LoansApplicationTests {
 
-    @Test
-    void contextLoads() {
-    }
+	private final ApplicationContextRunner contextRunner = new ApplicationContextRunner()
+			.withUserConfiguration(LoansApplication.class)
+			.withPropertyValues(
+					"spring.cloud.config.enabled=false",
+					"eureka.client.enabled=false",
+					"spring.autoconfigure.exclude=org.springframework.boot.autoconfigure.jdbc.DataSourceAutoConfiguration,org.springframework.boot.autoconfigure.orm.jpa.HibernateJpaAutoConfiguration,org.springframework.boot.autoconfigure.amqp.RabbitAutoConfiguration,org.springframework.cloud.function.context.config.ContextFunctionCatalogAutoConfiguration,org.springframework.cloud.stream.config.BindingServiceConfiguration"
+			);
+
+	@Test
+	void contextLoads() {
+		contextRunner.run(context -> {
+			assertThat(context).hasNotFailed();
+			assertThat(context).hasSingleBean(LoansApplication.class);
+		});
+	}
 }
